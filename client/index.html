@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TechVibe Staff Directory</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    input, button { margin: 5px; padding: 8px; }
+    li { margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>TechVibe Staff Directory</h1>
+    
+    <div>
+      <input v-model="newName" placeholder="Staff Name">
+      <input v-model="newDept" placeholder="Department">
+      <button @click="addStaff">Add Staff</button>
+    </div>
+    
+    <ul>
+      <li v-for="person in staff" :key="person.id">
+        <b>{{ person.name }}</b> - {{ person.department }}
+        <button @click="deleteStaff(person.id)">Delete</button>
+      </li>
+    </ul>
+  </div>
+
+  <script>
+    const { createApp } = Vue
+    createApp({
+      data() {
+        return {
+          staff: [],
+          newName: '',
+          newDept: ''
+        }
+      },
+      mounted() {
+        this.fetchStaff()
+      },
+      methods: {
+        async fetchStaff() {
+          const res = await axios.get('http://localhost:3000/api/staff')
+          this.staff = res.data
+        },
+        async addStaff() {
+          if(!this.newName) return;
+          await axios.post('http://localhost:3000/api/staff', {
+            name: this.newName,
+            department: this.newDept
+          })
+          this.newName = ''
+          this.newDept = ''
+          this.fetchStaff()
+        },
+        async deleteStaff(id) {
+          await axios.delete(`http://localhost:3000/api/staff/${id}`)
+          this.fetchStaff()
+        }
+      }
+    }).mount('#app')
+  </script>
+</body>
+</html>
